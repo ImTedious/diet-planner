@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f7d4f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Diet Planner">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<script>
+  // Web-app manifest only when served over http(s); on file:// (double-click) browsers block it, so skip it.
+  if (location.protocol !== "file:") {
+    const l = document.createElement("link"); l.rel = "manifest"; l.href = "manifest.webmanifest"; document.head.appendChild(l);
+  }
+</script>
+<title>Diet Planner</title>
+<style>
+  :root {
+    --bg:#f6f4ef; --card:#fff; --ink:#1f2421; --muted:#6b6f6c; --line:#e3dfd6;
+    --accent:#2f7d4f; --accent-soft:#e5f1e9; --warn:#b4441f; --warn-soft:#fbe9e2;
+    --nav-h:64px;
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; }
+  body { background:var(--bg); color:var(--ink); font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  a { color:inherit; }
+  main { max-width:760px; margin:0 auto; padding:calc(16px + env(safe-area-inset-top)) 16px calc(var(--nav-h) + 32px + env(safe-area-inset-bottom)); }
+  h1 { font-size:1.6rem; margin:.25rem 0 .1rem; }
+  h2 { font-size:1.2rem; margin:1.6rem 0 .6rem; }
+  h3 { font-size:1.05rem; margin:1.2rem 0 .5rem; }
+  .muted { color:var(--muted); font-size:.92rem; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin:10px 0; }
+  .card.warn { background:var(--warn-soft); border-color:#efc3b3; }
+  .card.accent { background:var(--accent-soft); border-color:#c7e2d1; }
+  .btn { display:flex; align-items:center; justify-content:center; gap:.4rem; min-height:48px; padding:0 18px; border-radius:12px;
+         border:1px solid var(--line); background:var(--card); font:inherit; font-weight:600; color:var(--ink); text-decoration:none; cursor:pointer; width:100%; }
+  .btn.warn { background:var(--warn); border-color:var(--warn); color:#fff; }
+  .btn.ghost { background:transparent; }
+  .btn.small { min-height:40px; font-size:.9rem; width:auto; display:inline-flex; }
+  .row-btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+
+  /* bottom nav */
+  nav.tabs { position:fixed; left:0; right:0; bottom:0; z-index:10; display:flex; background:#fff; border-top:1px solid var(--line);
+             padding-bottom:env(safe-area-inset-bottom); }
+  nav.tabs a { flex:1; min-height:var(--nav-h); display:flex; flex-direction:column; align-items:center; justify-content:center;
+               text-decoration:none; color:var(--muted); font-size:.75rem; font-weight:600; }
+  nav.tabs a .ic { font-size:1.35rem; line-height:1.2; }
+  nav.tabs a.on { color:var(--accent); }
+  nav.tabs a.on .ic { background:var(--accent-soft); border-radius:999px; padding:0 14px; }
+  @media (min-width:900px) {
+    nav.tabs { top:0; bottom:auto; border-top:0; border-bottom:1px solid var(--line); justify-content:center; }
+    nav.tabs a { flex:0 0 120px; flex-direction:row; gap:6px; font-size:.95rem; }
+    main { padding-top:calc(var(--nav-h) + 20px); padding-bottom:40px; }
+  }
+
+  /* day chips */
+  .chips { display:flex; gap:6px; overflow-x:auto; padding:2px 0 8px; margin:0 -4px; }
+  .chip { flex:0 0 auto; min-width:48px; min-height:48px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+          border-radius:12px; border:1px solid var(--line); background:#fff; text-decoration:none; font-weight:600; font-size:.9rem; padding:0 6px; }
+  .chip small { font-weight:500; font-size:.7rem; color:var(--muted); }
+  .chip.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .chip.on small { color:#dff0e6; }
+  .chip.today:not(.on) { border-color:var(--accent); }
+
+  .progress { height:10px; background:#e8e5dd; border-radius:99px; overflow:hidden; margin:8px 0 4px; }
+  .progress > div { height:100%; background:var(--accent); transition:width .2s; }
+
+  /* meal rows */
+  .meal { display:flex; align-items:stretch; background:#fff; border:1px solid var(--line); border-radius:14px; margin:10px 0; overflow:hidden; }
+  .meal.next { border:2px solid var(--accent); box-shadow:0 2px 10px rgba(47,125,79,.15); }
+  .meal.done { opacity:.6; }
+  .meal.done .mname { text-decoration:line-through; }
+  .tick { flex:0 0 60px; display:flex; align-items:center; justify-content:center; border:0; background:transparent; cursor:pointer; padding:0; }
+  .box { width:30px; height:30px; border-radius:9px; border:2px solid #b9b5ab; display:flex; align-items:center; justify-content:center; font-size:1.1rem; color:#fff; }
+  .done .box, .item.done .box { background:var(--accent); border-color:var(--accent); }
+  .mbody { flex:1; min-width:0; display:block; padding:10px 6px 10px 0; text-decoration:none; min-height:64px; }
+  .mtime { font-size:.8rem; color:var(--muted); font-weight:600; }
+  .mname { font-weight:650; }
+  .mmeta { font-size:.85rem; color:var(--muted); }
+  .chev { align-self:center; padding:0 12px; color:#aaa; font-size:1.3rem; }
+  .badge { display:inline-block; font-size:.72rem; font-weight:700; padding:1px 7px; border-radius:99px; background:var(--accent); color:#fff; margin-left:4px; vertical-align:middle; }
+
+  /* checklist items */
+  .item { display:flex; align-items:center; gap:12px; min-height:52px; padding:6px 4px; border-bottom:1px solid #efece5; cursor:pointer; user-select:none; }
+  .item:last-child { border-bottom:0; }
+  .item.done .itext { color:#9a9a94; text-decoration:line-through; }
+  .item .box { flex:0 0 28px; width:28px; height:28px; }
+  .item .itext { flex:1; }
+
+  /* recipe list */
+  .rlist a.r { display:flex; align-items:center; gap:12px; text-decoration:none; background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin:8px 0; min-height:64px; }
+  .rlist a.r.warn { background:var(--warn-soft); border-color:#efc3b3; }
+  .code { flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; min-width:38px; height:30px; padding:0 6px; border-radius:8px; background:var(--accent); color:#fff; font-weight:700; font-size:.85rem; }
+  .warn .code, .code.warn { background:var(--warn); }
+  .steps { padding-left:0; list-style:none; counter-reset:s; }
+  .steps li { counter-increment:s; position:relative; padding:10px 0 10px 44px; border-bottom:1px solid #efece5; }
+  .steps li:last-child { border-bottom:0; }
+  .steps li::before { content:counter(s); position:absolute; left:0; top:9px; width:30px; height:30px; border-radius:99px; background:var(--accent-soft); color:var(--accent); font-weight:700; display:flex; align-items:center; justify-content:center; }
+
+  table { width:100%; border-collapse:collapse; font-size:.9rem; background:#fff; }
+  th, td { border:1px solid var(--line); padding:8px; text-align:left; vertical-align:top; }
+  th { background:var(--accent-soft); }
+
+  .dayrow { display:flex; align-items:center; gap:12px; text-decoration:none; background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin:8px 0; min-height:64px; }
+  .dayrow.today { border:2px solid var(--accent); }
+  .dayname { flex:0 0 46px; font-weight:700; font-size:1.05rem; }
+  .dayinfo { flex:1; font-size:.85rem; color:var(--muted); }
+  .dayticks { font-weight:700; font-size:.9rem; color:var(--accent); white-space:nowrap; }
+  .counter { font-size:2rem; font-weight:800; color:var(--accent); line-height:1.1; }
+
+  .back { display:inline-flex; align-items:center; gap:4px; min-height:44px; text-decoration:none; color:var(--accent); font-weight:600; }
+  .notice { background:#fff6d6; border:1px solid #edd98a; border-radius:10px; padding:8px 12px; font-size:.88rem; margin-bottom:10px; }
+  ul.plain { padding-left:1.2rem; margin:.4rem 0; }
+  ul.plain li { margin:.3rem 0; }
+
+  #print { display:none; }
+  @media print {
+    body { background:#fff; font-size:10.5pt; }
+    nav.tabs, #app { display:none !important; }
+    #print { display:block; }
+    main { padding:0; max-width:none; }
+    .card { break-inside:avoid; border-color:#999; background:#fff !important; padding:8px 10px; }
+    .pb { page-break-before:always; }
+    .pgrid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    th { background:#eee; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div id="warn"></div>
+  <div id="app"></div>
+  <div id="print"></div>
+</main>
+<nav class="tabs" id="tabs">
+  <a href="#today" data-tab="today"><span class="ic">☀️</span>Today</a>
+  <a href="#week" data-tab="week"><span class="ic">📅</span>Week</a>
+  <a href="#recipes" data-tab="recipes"><span class="ic">🍳</span>Recipes</a>
+  <a href="#shop" data-tab="shop"><span class="ic">🛒</span>Shop</a>
+  <a href="#prep" data-tab="prep"><span class="ic">🥡</span>Prep</a>
+</nav>
+
+<script>
+/* =====================================================================
+   PLAN DATA: the only part that changes from week to week.
+   To publish week N: copy this file, replace PLAN below and change
+   storageKey (e.g. "dietplan-week2"). The screens render from PLAN.
+   Text supports **bold**. Numbers here must match plans/week-N.md.
+   ===================================================================== */
+const PLAN = {
+  title: "Week 1",
+  storageKey: "dietplan-week1",
+  target: "**Target (fat-loss option from research):** ~2,150 kcal and ~135 g protein a day. Every day below lands within about 100 kcal of that, with 127–153 g protein.",
+  targetShort: "~2,150 kcal · ~135 g",   // shown on the Today screen
+  targetNote: "Calories and protein are rough figures from standard nutrition tables, so expect about ±10%. Weigh food for the first week if you can. After that, eyeballing is fine.",
+  rules: [
+    "**Fixed meal times. Set phone alarms:** Breakfast **08:00** · Lunch **12:30** · Snack **16:00** · Dinner **19:00** · Evening snack **21:00** (optional when listed)",
+    "Eat breakfast within an hour of waking, even if you're not hungry. That stops the \"starve all day, order at night\" cycle.",
+    "**Delete the delivery apps** for this week. If you're tempted, make an **emergency meal** (E1 or E2) instead. Both take under 10 minutes and the stuff for them is always in the house.",
+    "**Saturday dinner is your planned free meal.** Takeout is allowed (about 700–800 kcal). It's part of the plan, not cheating.",
+    "Weekdays are deliberately repetitive (same breakfast, batch-cooked lunches). Less thinking means fewer excuses."
+  ],
+  // slot order is the same every day
+  days: [
+    { key:"Mon", name:"Monday", total:"~2,130 kcal · 147 g",
+      meals:[["08:00","Breakfast","B1"],["12:30","Lunch","L1"],["16:00","Snack","S1"],["19:00","Dinner","E2"],["21:00","Evening snack","S4"]],
+      reminders:["Tonight: make tomorrow's overnight oats (2 min)."] },
+    { key:"Tue", name:"Tuesday", total:"~2,115 kcal · 134 g",
+      meals:[["08:00","Breakfast","B1"],["12:30","Lunch","L1"],["16:00","Snack","S2"],["19:00","Dinner","E1"],["21:00","Evening snack","S4"]],
+      reminders:["Tonight: make tomorrow's overnight oats (2 min)."] },
+    { key:"Wed", name:"Wednesday", total:"~2,140 kcal · 146 g", prep:"B",
+      meals:[["08:00","Breakfast","B1"],["12:30","Lunch","L1"],["16:00","Snack","S1"],["19:00","Dinner","D2","(Prep B)"],["21:00","Evening snack","S3"]],
+      reminders:["**Prep B at 18:30** (~40 min, doubles as tonight's dinner).","Tonight: move the frozen chicken portion to the fridge for Thursday.","Tonight: make tomorrow's overnight oats (2 min)."] },
+    { key:"Thu", name:"Thursday", total:"~2,165 kcal · 153 g",
+      meals:[["08:00","Breakfast","B1"],["12:30","Lunch","L2"],["16:00","Snack","S2"],["19:00","Dinner","D4"],["21:00","Evening snack","S3"]],
+      reminders:["Tonight: make tomorrow's overnight oats (2 min)."] },
+    { key:"Fri", name:"Friday", total:"~2,185 kcal · 144 g",
+      meals:[["08:00","Breakfast","B1"],["12:30","Lunch","L2"],["16:00","Snack","S1"],["19:00","Dinner","D3"],["21:00","Evening snack","S5"]],
+      reminders:[] },
+    { key:"Sat", name:"Saturday", total:"~2,055 kcal · ~127 g",
+      meals:[["08:00","Breakfast","B2"],["12:30","Lunch","L2"],["16:00","Snack","S1"],["19:00","Dinner","FREE"]],
+      reminders:["Tonight: move the frozen 150 g raw chicken to the fridge for Sunday's D1."] },
+    { key:"Sun", name:"Sunday", total:"~2,095 kcal · 142 g", prep:"A",
+      meals:[["08:00","Breakfast","B2"],["12:30","Lunch","L3"],["16:00","Snack","S2"],["19:00","Dinner","D1"],["21:00","Evening snack","S3"]],
+      reminders:["D1 and the Week 2 Prep A can share one oven session. Roast extra chicken for next week's lunches.","Tonight: make tomorrow's overnight oats (2 min)."] }
+  ],
+  free: { code:"🎉", name:"Planned free meal (~750 kcal)", short:"🎉 Planned free meal (~750 kcal)",
+          note:"Takeout is allowed (about 700–800 kcal). It's part of the plan, not cheating." },
+  recipes: {
+    B1:{ group:"Breakfast", short:"Oats", name:"Overnight oats", kcal:"~530", protein:"33 g", meta:"Make it the night before",
+      ing:["60 g oats","150 g plain Greek yoghurt (0%)","150 ml milk","100 g frozen berries","1 tbsp (15 g) peanut butter"],
+      steps:["Mix oats, yoghurt and milk in a jar or box.","Top with frozen berries (they thaw overnight).","Fridge overnight. Add peanut butter in the morning."] },
+    B2:{ group:"Breakfast", short:"Egg toast", name:"Cheesy egg & spinach toast", kcal:"~535", protein:"33 g", meta:"10 min",
+      ing:["3 eggs","2 slices wholegrain bread","20 g cheddar (grated)","50 g frozen spinach","1 tsp olive oil"],
+      steps:["Heat oil in a pan and add spinach until it's thawed (2 min).","Add beaten eggs and stir gently until just set.","Toast the bread, pile the eggs on top and sprinkle the cheese over."] },
+    L1:{ group:"Lunch", short:"Chicken bowl", name:"Chicken, rice & roast veg bowl", kcal:"~530", protein:"42 g", meta:"batch from Prep A",
+      ing:["1 roast chicken portion (150 g raw weight, ~110 g cooked)","200 g cooked rice","roast peppers & onion","1 tbsp soy sauce","chilli flakes (optional)"],
+      steps:["Microwave the box 2–3 min until piping hot.","Splash with soy sauce (and chilli if you like)."] },
+    L2:{ group:"Lunch", short:"Burrito bowl", name:"Beef burrito bowl", kcal:"~545", protein:"43 g", meta:"batch from Prep B",
+      ing:["⅓ of burrito mix (125 g mince + ~80 g beans + pepper)","150 g cooked rice","50 g salsa","20 g cheddar"],
+      steps:["Microwave the box 2–3 min.","Top with salsa and grated cheese."] },
+    L3:{ group:"Lunch", short:"Tuna melt wrap", name:"Tuna melt wrap + apple", kcal:"~525", protein:"38 g", meta:"5 min",
+      ing:["1 can tuna (drained)","1 wholegrain wrap","1 tbsp light mayo","½ cucumber","20 g cheddar","1 apple"],
+      steps:["Mix tuna and mayo, and slice the cucumber.","Fill the wrap with tuna, cucumber and cheese, then roll it up.","Optional: toast it in a dry pan for 1 min per side. Eat the apple alongside."] },
+    D1:{ group:"Dinner", short:"Sheet-pan chicken", name:"Sheet-pan paprika chicken & potatoes", kcal:"~555", protein:"43 g", meta:"35 min, mostly oven time",
+      ing:["150 g chicken breast","300 g potatoes","1 pepper + 1 onion","1 tbsp olive oil","1 tsp paprika"],
+      steps:["Oven at 200 °C. Cut the potatoes into small cubes and toss with half the oil. Roast 15 min.","Add the chicken chunks, pepper, onion, the rest of the oil, paprika and salt.","Roast another 20 min, until the chicken is cooked and the potatoes are crisp."] },
+    D2:{ group:"Dinner", short:"Beef tomato pasta", name:"Quick beef & tomato pasta", kcal:"~630", protein:"44 g", meta:"15 min, uses Prep B mince",
+      ing:["¼ of browned mince (125 g raw weight, with onion & garlic)","80 g dry pasta","1 can chopped tomatoes","1 tsp Italian herbs","10 g parmesan"],
+      steps:["Boil the pasta.","Add tomatoes and herbs to the reserved mince and simmer 10 min.","Mix with the pasta and top with parmesan."] },
+    D3:{ group:"Dinner", short:"Egg fried rice (fakeaway)", name:"Egg fried rice: Friday \"fakeaway\"", kcal:"~645", protein:"34 g", meta:"10 min",
+      ing:["180 g cooked rice (cold is best)","4 eggs","150 g frozen mixed veg","1 tbsp soy sauce","1 tsp olive oil"],
+      steps:["Heat oil in a big pan on high heat. Fry the frozen veg for 3 min.","Push the veg aside, crack in the eggs and scramble.","Add the rice and soy sauce and stir-fry for 3 min until hot."] },
+    D4:{ group:"Dinner", short:"Pesto chicken pasta", name:"Pesto chicken pasta", kcal:"~610", protein:"49 g", meta:"12 min",
+      ing:["1 cooked chicken portion (150 g raw weight, ~110 g cooked; the frozen portion from Prep A, thawed in the fridge from Wednesday night)","80 g dry pasta","100 g frozen spinach","1 heaped tbsp (20 g) pesto"],
+      steps:["Boil the pasta. Add the spinach for the last 2 min.","Drain, then stir in the pesto and chicken over low heat until the chicken is hot."] },
+    E1:{ group:"Emergency", short:"Egg & cheese wrap", name:"Egg & cheese salsa wrap", kcal:"~530", protein:"31 g", meta:"7 min",
+      ing:["3 eggs","1 wholegrain wrap","20 g cheddar","50 g salsa","1 tsp olive oil"],
+      steps:["Scramble the eggs in the oil.","Warm the wrap, then fill it with the eggs, cheese and salsa. Roll and eat."] },
+    E2:{ group:"Emergency", short:"Tuna tomato pasta", name:"Spicy tuna tomato pasta", kcal:"~575", protein:"45 g", meta:"12 min",
+      ing:["80 g dry pasta","1 can tuna","1 can chopped tomatoes","1 tsp olive oil + chilli flakes","10 g parmesan"],
+      steps:["Boil the pasta.","In a pan, heat oil, chilli and tomatoes for 5 min, then stir in the drained tuna.","Mix with the pasta and top with parmesan."] }
+  },
+  snacks: {
+    S1:{ name:"200 g Greek yoghurt (0%) + 1 banana", kcal:"225", protein:"21 g" },
+    S2:{ name:"200 g cottage cheese + 1 apple", kcal:"255", protein:"22 g" },
+    S3:{ name:"1 banana + 20 g peanut butter", kcal:"225", protein:"6 g" },
+    S4:{ name:"1 apple + 30 g almonds", kcal:"270", protein:"6 g" },
+    S5:{ name:"2 boiled eggs + 1 apple", kcal:"240", protein:"13 g" }
+  },
+  prep: [
+    { id:"A", title:"Prep A: Sunday before Week 1", when:"~60 min", steps:[
+      "Oven at 200 °C. Cut **600 g chicken breast** into chunks and slice **2 peppers + 2 onions**. Toss everything on a tray with **2 tbsp olive oil, 2 tsp paprika** and salt. Roast 25–30 min until the chicken is cooked through.",
+      "While it roasts, cook **210 g dry rice** (makes ~600 g cooked).",
+      "Split the chicken into **4 equal portions** (~110 g cooked each, which is 150 g raw weight). Pack **3 lunch boxes** (Mon–Wed), each with 1 chicken portion, ⅓ of the veg and 200 g rice. Put the 4th chicken portion (no rice) in the **freezer** for Thursday dinner.",
+      "Make **Monday's overnight oats** (B1). Put the **150 g raw chicken** for next Sunday in the freezer." ] },
+    { id:"B", title:"Prep B: Wednesday 18:30", when:"~40 min, doubles as Wednesday's dinner", steps:[
+      "Brown **500 g lean beef mince (5%)** with **1 chopped onion + 2 garlic cloves** in a big pan, about 8 min.",
+      "Take out **¼ of the mince** for tonight's pasta (D2).",
+      "Add **1 sliced pepper, 1 tsp cumin, chilli flakes** and **1 can drained black beans** to the rest. Cook 5 min. This is the burrito mix for 3 lunches.",
+      "Cook **220 g dry rice** (~630 g cooked). Pack **3 burrito boxes** (Thu, Fri, Sat) with 150 g rice each. Keep the last ~180 g of rice for Friday's fried rice.",
+      "Boil **2 eggs** for Friday's snack." ] }
+  ],
+  fridgeNote: "Fridge rule: cooked food keeps 3–4 days. Prep A covers Mon–Wed and Prep B covers Thu–Sat, so nothing goes past that.",
+  shopTitle: "Shopping list (for Week 1, buy before Prep A)",
+  shop: [
+    { group:"Produce", items:["Bananas × 7","Apples × 7","Peppers × 4","Onions × 4","Garlic × 1 bulb","Cucumber × 1","Potatoes, 300 g (or a small bag)"] },
+    { group:"Protein", items:["Chicken breast, 750 g (600 g for Prep A + 150 g frozen for Sunday)","Lean beef mince (5% fat), 500 g","Eggs × 18 (15 used + 3 spare for emergencies)","Tuna, 3 cans (2 used + 1 emergency spare)","Black beans, 1 can"] },
+    { group:"Dairy", items:["Plain Greek yoghurt 0%, ~1.6 kg (e.g. 2 large tubs)","Cottage cheese, 600 g (2 tubs)","Milk, 1 L","Cheddar, 200 g block","Parmesan, small piece (~50 g)"] },
+    { group:"Pantry & frozen", items:["Oats, 500 g","Rice, 1 kg bag (~430 g used)","Pasta, 500 g (240 g used + emergency spare)","Wholegrain bread, 1 loaf (freeze what you don't use)","Wholegrain wraps, 1 pack (6–8)","Chopped tomatoes, 3 cans (2 used + 1 spare)","Frozen mixed berries, 750 g–1 kg bag","Frozen spinach, 1 bag (~450 g)","Frozen mixed veg, 1 bag (~1 kg)","Peanut butter, 1 jar","Almonds, small bag (~200 g)","Salsa, 1 jar (~300 g)","Pesto, 1 small jar","Light mayo, soy sauce, olive oil","Spices: paprika, cumin, chilli flakes, Italian herbs, salt & pepper"] }
+  ],
+  shopNote: "Many of the pantry items last for weeks, so Week 2's shop will be smaller.",
+  checkin: [
+    "Weigh yourself on Monday morning and again the next Monday morning (same time, after the toilet, before eating).",
+    "If you're hungry all the time, add one extra snack (S1 or S2). If weight drops more than ~1 kg/week, add a snack too.",
+    "Note any meals you disliked so Week 2 can swap them out.",
+    "Not yet known (please tell the house): allergies or dislikes, budget, and what kitchen equipment you have (oven, microwave, rice cooker?)."
+  ]
+};
+
+/* =====================================================================
+   VIEWER: no need to change this for a new week.
+   ===================================================================== */
+const WEEKDAY_KEYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const $app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+
+// ---- saved progress (localStorage, fails safely) ----
+let state = {}, canSave = true;
+try {
+  state = JSON.parse(localStorage.getItem(PLAN.storageKey) || "{}") || {};
+  localStorage.setItem(PLAN.storageKey + "-test", "1"); localStorage.removeItem(PLAN.storageKey + "-test");
+} catch (e) { canSave = false; state = {}; }
+function save() {
+  if (!canSave) return;
+  try { localStorage.setItem(PLAN.storageKey, JSON.stringify(state)); } catch (e) { canSave = false; showWarn(); }
+}
+function showWarn() {
+  document.getElementById("warn").innerHTML = canSave ? "" :
+    '<div class="notice">⚠️ This browser isn\'t saving your ticks for this file. They work now, but will reset when you close the page.</div>';
+}
+const isOn = k => !!state[k];
+function toggle(k) { if (state[k]) delete state[k]; else state[k] = 1; save(); render(); }
+
+// ---- helpers ----
+const todayKey = () => WEEKDAY_KEYS[new Date().getDay()];
+const dayByKey = k => PLAN.days.find(d => d.key === k) || PLAN.days[0];
+function item(code) {
+  if (code === "FREE") return { code:"🎉", name:PLAN.free.name, short:PLAN.free.short, info:"", link:null };
+  if (PLAN.recipes[code]) { const r = PLAN.recipes[code]; return { code, name:r.name, short:code+" "+r.short, info:`${r.kcal} kcal · ${r.protein} protein`, link:"#recipe/"+code, warn:r.group==="Emergency" }; }
+  const s = PLAN.snacks[code]; return { code, name:s.name, short:code, info:`${s.kcal} kcal · ${s.protein} protein`, link:"#recipe/"+code };
+}
+const mealKey = (day, i) => `m:${day}:${i}`;
+const dayDone = d => d.meals.filter((m, i) => isOn(mealKey(d.key, i))).length;
+const nowHHMM = () => { const n = new Date(); return String(n.getHours()).padStart(2,"0") + ":" + String(n.getMinutes()).padStart(2,"0"); };
+const box = on => `<span class="box">${on ? "✓" : ""}</span>`;
+
+// ---- screens ----
+function viewToday(dayKey) {
+  const tk = todayKey(), d = dayByKey(dayKey || tk), isToday = d.key === tk;
+  const done = dayDone(d), n = d.meals.length;
+  // next meal: the first unticked meal whose following slot hasn't started yet (so a meal that's due now stays highlighted);
+  // if every slot has passed, the last unticked one
+  let next = -1;
+  if (isToday) {
+    const now = nowHHMM();
+    next = d.meals.findIndex((m, i) => !isOn(mealKey(d.key, i)) && (i === d.meals.length - 1 || d.meals[i + 1][0] > now));
+    if (next < 0) { const later = d.meals.map((m,i)=>i).reverse().find(i => !isOn(mealKey(d.key, i))); next = later === undefined ? -1 : later; }
+  }
+  let h = `<div class="chips">` + PLAN.days.map(x =>
+    `<a class="chip${x.key===d.key?" on":""}${x.key===tk?" today":""}" href="#today/${x.key}">${x.key}<small>${dayDone(x)}/${x.meals.length}</small></a>`).join("") + `</div>`;
+  h += `<h1>${esc(d.name)}${isToday ? ' <span class="badge">TODAY</span>' : ""}</h1>`;
+  h += `<div class="muted">${esc(d.total)} protein (target ${esc(PLAN.targetShort)})</div>`;
+  h += `<div class="progress"><div style="width:${Math.round(done / n * 100)}%"></div></div><div class="muted">${done} of ${n} meals done</div>`;
+  if (isToday) {
+    h += next >= 0 ? `<div class="card accent"><b>Next: ${esc(d.meals[next][1])} at ${d.meals[next][0]}</b> · ${esc(item(d.meals[next][2]).short)}</div>`
+                   : `<div class="card accent"><b>All meals done today. Nice work! 🎉</b></div>`;
+  }
+  d.meals.forEach((m, i) => {
+    const it = item(m[2]), on = isOn(mealKey(d.key, i));
+    const label = m[2] === "FREE" ? it.name : `${it.code} · ${it.name}${m[3] ? " " + m[3] : ""}`;
+    const inner = `<div class="mtime">${m[0]} · ${esc(m[1])}</div><div class="mname">${esc(label)}</div><div class="mmeta">${esc(it.info || PLAN.free.note)}</div>`;
+    h += `<div class="meal${on ? " done" : ""}${i === next ? " next" : ""}">
+      <button class="tick" data-tick="${mealKey(d.key, i)}" aria-label="Mark ${esc(m[1])} done">${box(on)}</button>
+      ${it.link ? `<a class="mbody" href="${it.link}">${inner}</a><span class="chev">›</span>` : `<div class="mbody">${inner}</div>`}
+    </div>`;
+  });
+  h += `<div class="row-btns"><a class="btn warn" href="#recipes">🚨 Tempted to order? Make E1 or E2 instead</a></div>`;
+  if (d.prep) h += `<a class="card accent" style="display:block;text-decoration:none" href="#prep"><b>🥡 Prep ${d.prep} day</b> · open the step-by-step checklist ›</a>`;
+  if (d.reminders.length) h += `<div class="card"><b>Reminders</b><ul class="plain">${d.reminders.map(r => `<li>${md(r)}</li>`).join("")}</ul></div>`;
+  return h;
+}
+
+function viewWeek() {
+  const tk = todayKey();
+  const onPlan = PLAN.days.filter(d => dayDone(d) >= d.meals.length - 1).length;
+  let h = `<h1>${esc(PLAN.title)} overview</h1>`;
+  h += `<div class="card accent"><div class="counter">${onPlan}/7</div><div>days mostly on plan this week <span class="muted">(all meals, or all but one, ticked). Missed a day? Just carry on with the next meal.</span></div></div>`;
+  PLAN.days.forEach(d => {
+    const codes = d.meals.map(m => m[2] === "FREE" ? "🎉" : m[2]).join(" · ");
+    h += `<a class="dayrow${d.key === tk ? " today" : ""}" href="#today/${d.key}">
+      <span class="dayname">${d.key}</span>
+      <span class="dayinfo"><b style="color:var(--ink)">${esc(d.total)}</b><br>${esc(codes)}${d.prep ? " · 🥡 Prep " + d.prep : ""}</span>
+      <span class="dayticks">${dayDone(d)}/${d.meals.length} ✓</span></a>`;
+  });
+  h += `<h2>Target</h2><div class="card">${md(PLAN.target)}<div class="muted" style="margin-top:6px">${esc(PLAN.targetNote)}</div></div>`;
+  h += `<h2>The rules for this week</h2><div class="card"><ul class="plain">${PLAN.rules.map(r => `<li>${md(r)}</li>`).join("")}</ul></div>`;
+  h += `<h2>Check-in at the end of the week</h2><div class="card"><ul class="plain">${PLAN.checkin.map(r => `<li>${md(r)}</li>`).join("")}</ul></div>`;
+  h += `<div class="row-btns"><button class="btn ghost" data-action="print">🖨️ Print the full week</button>
+        <button class="btn ghost" data-action="reset-all">↺ Reset week (clear all ticks)</button></div>`;
+  // iPhone Safari (not yet installed): home-screen apps keep their own storage, so ticks don't carry over.
+  if (navigator.standalone === false && location.protocol !== "file:")
+    h += `<p class="muted">📱 Tip: tap Share → <b>Add to Home Screen</b> and use the Diet Planner icon from then on. Ticks made here in Safari won't carry over to the home-screen app.</p>`;
+  return h;
+}
+
+function recipeLink(code) {
+  const r = PLAN.recipes[code];
+  return `<a class="r${r.group === "Emergency" ? " warn" : ""}" href="#recipe/${code}"><span class="code">${code}</span>
+    <span style="flex:1"><b>${esc(r.name)}</b><br><span class="muted">${r.kcal} kcal · ${r.protein} protein · ${esc(r.meta)}</span></span><span class="chev">›</span></a>`;
+}
+function viewRecipes() {
+  const codes = Object.keys(PLAN.recipes), grp = g => codes.filter(c => PLAN.recipes[c].group === g).map(recipeLink).join("");
+  let h = `<h1>Recipes</h1><div class="rlist">`;
+  h += `<h2>🚨 Instead of ordering? <span class="muted">(always in stock, under 10 min)</span></h2>${grp("Emergency")}`;
+  h += `<h2>Breakfasts</h2>${grp("Breakfast")}<h2>Lunches</h2>${grp("Lunch")}<h2>Dinners</h2>${grp("Dinner")}`;
+  h += `<h2>Snacks</h2>` + Object.entries(PLAN.snacks).map(([c, s]) =>
+    `<a class="r" href="#recipe/${c}"><span class="code">${c}</span><span style="flex:1"><b>${esc(s.name)}</b><br><span class="muted">${s.kcal} kcal · ${s.protein} protein</span></span></a>`).join("");
+  return h + `</div>`;
+}
+
+let ingTicks = {}; // in-memory only, cleared when leaving the recipe
+function usedOn(code) {
+  const out = [];
+  PLAN.days.forEach(d => d.meals.forEach(m => { if (m[2] === code) out.push(`${d.key} ${m[1].toLowerCase()}`); }));
+  return out.join(", ");
+}
+function viewRecipe(code) {
+  const r = PLAN.recipes[code], s = PLAN.snacks[code];
+  if (!r && !s) return viewRecipes();
+  let h = `<a class="back" href="#recipes" data-action="back">‹ Back</a>`;
+  if (s) {
+    h += `<h1><span class="code">${code}</span> Snack</h1><div class="muted">${s.kcal} kcal · ${s.protein} protein</div>`;
+    h += `<div class="card"><b>What to eat</b><ul class="plain">${s.name.split(" + ").map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
+  } else {
+    h += `<h1><span class="code${r.group === "Emergency" ? " warn" : ""}">${code}</span> ${esc(r.name)}</h1>`;
+    h += `<div class="muted"><b style="color:var(--ink)">${r.kcal} kcal · ${r.protein} protein</b> · ${esc(r.meta)}</div>`;
+    h += `<div class="card"><b>Ingredients</b> <span class="muted">(tap to tick off)</span>` + r.ing.map((x, i) =>
+      `<div class="item${ingTicks[code + i] ? " done" : ""}" role="checkbox" tabindex="0" aria-checked="${!!ingTicks[code + i]}" data-ing="${code + i}">${box(ingTicks[code + i])}<span class="itext">${esc(x)}</span></div>`).join("") + `</div>`;
+    h += `<div class="card"><b>Steps</b><ol class="steps">${r.steps.map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>`;
+    h += wakeBtn();
+  }
+  const u = usedOn(code); if (u) h += `<p class="muted">On the plan: ${esc(u)}</p>`;
+  return h;
+}
+
+function viewShop() {
+  let total = 0, got = 0;
+  PLAN.shop.forEach((g, gi) => g.items.forEach((x, i) => { total++; if (isOn(`s:${gi}:${i}`)) got++; }));
+  let h = `<h1>Shopping list</h1><div class="muted">${esc(PLAN.shopTitle.replace(/^Shopping list\s*/, ""))}</div>`;
+  h += `<div class="progress"><div style="width:${Math.round(got / total * 100)}%"></div></div><div class="muted"><b style="color:var(--ink)">${total - got} of ${total} left</b> to buy</div>`;
+  PLAN.shop.forEach((g, gi) => {
+    h += `<h2>${esc(g.group)}</h2><div class="card">` + g.items.map((x, i) => {
+      const k = `s:${gi}:${i}`;
+      return `<div class="item${isOn(k) ? " done" : ""}" role="checkbox" tabindex="0" aria-checked="${isOn(k)}" data-tick="${k}">${box(isOn(k))}<span class="itext">${esc(x)}</span></div>`;
+    }).join("") + `</div>`;
+  });
+  h += `<p class="muted"><i>${esc(PLAN.shopNote)}</i></p>`;
+  h += `<div class="row-btns"><button class="btn ghost" data-action="reset-shop">↺ Clear shopping ticks</button></div>`;
+  return h;
+}
+
+function viewPrep() {
+  let h = `<h1>Prep sessions</h1>`;
+  PLAN.prep.forEach(p => {
+    const done = p.steps.filter((x, i) => isOn(`p:${p.id}:${i}`)).length;
+    h += `<h2>${esc(p.title)}</h2><div class="muted">${esc(p.when)} · ${done}/${p.steps.length} steps done</div><div class="card">` +
+      p.steps.map((x, i) => {
+        const k = `p:${p.id}:${i}`;
+        return `<div class="item${isOn(k) ? " done" : ""}" role="checkbox" tabindex="0" aria-checked="${isOn(k)}" data-tick="${k}">${box(isOn(k))}<span class="itext"><b>${i + 1}.</b> ${md(x)}</span></div>`;
+      }).join("") + `</div>`;
+  });
+  h += `<div class="card" style="background:#fff8e0;border-color:#edd98a">${esc(PLAN.fridgeNote)}</div>`;
+  h += wakeBtn();
+  return h;
+}
+
+// ---- keep screen on (optional; hidden if the browser can't) ----
+let wakeLock = null;
+function wakeBtn() {
+  if (!("wakeLock" in navigator)) return "";
+  return `<div class="row-btns"><button class="btn ghost" data-action="wake">${wakeLock ? "💡 Screen stays on (tap to stop)" : "💡 Keep screen on while cooking"}</button></div>`;
+}
+async function toggleWake() {
+  try {
+    if (wakeLock) { await wakeLock.release(); wakeLock = null; }
+    else { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => { wakeLock = null; render(); }); }
+  } catch (e) { wakeLock = null; }
+  render();
+}
+
+// ---- print version: the whole week on paper ----
+function renderPrint() {
+  const P = PLAN;
+  let h = `<h1>${esc(P.title)} Meal Plan</h1><div class="card">${md(P.target)}<br><span class="muted">${esc(P.targetNote)}</span></div>`;
+  h += `<h2>The rules for this week</h2><ul class="plain">${P.rules.map(r => `<li>${md(r)}</li>`).join("")}</ul>`;
+  h += `<h2>The 7-day schedule</h2><table><tr><th>Day</th><th>08:00 Breakfast</th><th>12:30 Lunch</th><th>16:00 Snack</th><th>19:00 Dinner</th><th>21:00 Snack</th><th>Total</th></tr>` +
+    P.days.map(d => { const c = i => d.meals[i] ? esc(item(d.meals[i][2]).short + (d.meals[i][3] ? " " + d.meals[i][3] : "")) : "(none)";
+      return `<tr><td><b>${d.key}</b></td><td>${c(0)}</td><td>${c(1)}</td><td>${c(2)}</td><td>${c(3)}</td><td>${c(4)}</td><td><b>${esc(d.total)}</b></td></tr>`; }).join("") + `</table>`;
+  h += `<h3>Reminders</h3><ul class="plain">${P.days.filter(d => d.reminders.length).map(d => `<li><b>${d.key}:</b> ${d.reminders.map(md).join(" ")}</li>`).join("")}</ul>`;
+  h += `<h2 class="pb">Batch-cook sessions</h2><div class="pgrid">${P.prep.map(p => `<div class="card"><b>${esc(p.title)}</b> <span class="muted">(${esc(p.when)})</span><ol>${p.steps.map(s => `<li>${md(s)}</li>`).join("")}</ol></div>`).join("")}</div><p>${esc(P.fridgeNote)}</p>`;
+  h += `<h2>Meal library</h2><div class="pgrid">${Object.entries(P.recipes).map(([c, r]) =>
+    `<div class="card"><b>${c} · ${esc(r.name)}</b><br><span class="muted">${r.kcal} kcal · ${r.protein} protein · ${esc(r.meta)}</span><ul>${r.ing.map(x => `<li>${esc(x)}</li>`).join("")}</ul><ol>${r.steps.map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>`).join("")}</div>`;
+  h += `<h3>Snacks</h3><table><tr><th>Code</th><th>Snack</th><th>kcal</th><th>Protein</th></tr>${Object.entries(P.snacks).map(([c, s]) => `<tr><td>${c}</td><td>${esc(s.name)}</td><td>${s.kcal}</td><td>${s.protein}</td></tr>`).join("")}</table>`;
+  h += `<h2 class="pb">${esc(P.shopTitle)}</h2><div class="pgrid">${P.shop.map(g => `<div class="card"><b>${esc(g.group)}</b><ul class="plain" style="list-style:'☐  '">${g.items.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</div><p class="muted">${esc(P.shopNote)}</p>`;
+  h += `<h2>Check-in at the end of the week</h2><ul class="plain">${P.checkin.map(x => `<li>${md(x)}</li>`).join("")}</ul>`;
+  document.getElementById("print").innerHTML = h;
+}
+
+// ---- router ----
+let lastHash = "";
+function render() {
+  const parts = decodeURIComponent(location.hash.slice(1)).split("/");
+  const tab = parts[0] || "today";
+  let html, active = tab;
+  if (tab === "week") html = viewWeek();
+  else if (tab === "recipes") html = viewRecipes();
+  else if (tab === "recipe") { html = viewRecipe(parts[1]); active = "recipes"; }
+  else if (tab === "shop") html = viewShop();
+  else if (tab === "prep") html = viewPrep();
+  else { html = viewToday(parts[1]); active = "today"; }
+  $app.innerHTML = html;
+  document.title = `Diet Planner · ${PLAN.title} · ${active[0].toUpperCase() + active.slice(1)}`;
+  document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("on", a.dataset.tab === active));
+  if (location.hash !== lastHash) { window.scrollTo(0, 0); if (tab !== "recipe") ingTicks = {}; lastHash = location.hash; }
+}
+let navCount = 0;
+window.addEventListener("hashchange", () => { navCount++; render(); });
+
+// keyboard: Enter/Space on a checklist row acts like a tap, and focus stays on the same row after re-render
+document.addEventListener("keydown", e => {
+  const t = e.target.closest && e.target.closest('.item[role="checkbox"]');
+  if (!t || (e.key !== "Enter" && e.key !== " ")) return;
+  e.preventDefault();
+  const sel = t.dataset.tick ? `[data-tick="${t.dataset.tick}"]` : `[data-ing="${t.dataset.ing}"]`;
+  t.click();
+  const again = document.querySelector(sel); if (again) again.focus();
+});
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-tick],[data-ing],[data-action]");
+  if (!t) return;
+  if (t.dataset.tick) { e.preventDefault(); toggle(t.dataset.tick); return; }
+  if (t.dataset.ing) { ingTicks[t.dataset.ing] = !ingTicks[t.dataset.ing]; render(); return; }
+  const a = t.dataset.action;
+  if (a === "back" && navCount > 0) { e.preventDefault(); history.back(); }
+  else if (a === "print") window.print();
+  else if (a === "wake") toggleWake();
+  else if (a === "reset-all" && confirm("Clear all ticks for this week (meals, shopping, prep)?")) { state = {}; save(); render(); }
+  else if (a === "reset-shop" && confirm("Clear all shopping list ticks?")) { Object.keys(state).forEach(k => { if (k.startsWith("s:")) delete state[k]; }); save(); render(); }
+});
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") render(); }); // refresh "next meal"
+
+showWarn();
+renderPrint();
+render();
+
+// Offline support: only works over https (or localhost); on file:// this is skipped and the page works as before.
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+}
+</script>
+</body>
+</html>
