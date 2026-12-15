@@ -3,8 +3,9 @@
      offline, the last saved copy is used.
    - Icons and the manifest are cache-first.
    When publishing a new week, bump VERSION so old caches are cleaned up. */
-const VERSION = "mealplan-v2";
-const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
+const VERSION = "mealplan-v3";
+const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png",
+  "./fonts/PixelifySans.ttf", "./fonts/AtkinsonHyperlegible-Regular.ttf", "./fonts/AtkinsonHyperlegible-Bold.ttf"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

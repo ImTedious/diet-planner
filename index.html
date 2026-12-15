@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2f7d4f">
+<meta name="theme-color" content="#141233">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Diet Planner">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -117,9 +117,102 @@
   ul.plain { padding-left:1.2rem; margin:.4rem 0; }
   ul.plain li { margin:.3rem 0; }
 
+  /* ================= PIXEL QUEST THEME (same look as the home-workout app) =================
+     Fonts are SIL OFL 1.1, see fonts/OFL-*.txt. Pixel font only for big headings; it skips digits
+     (its 2/5/8 look like Z/S/B), so numbers always use Atkinson Hyperlegible. */
+  @font-face { font-family:"Pixelify Sans"; src:url("fonts/PixelifySans.ttf") format("truetype"); font-weight:400 700; font-display:swap;
+    unicode-range:U+0000-002F, U+003A-10FFFF; }
+  @font-face { font-family:"Atkinson Hyperlegible"; src:url("fonts/AtkinsonHyperlegible-Regular.ttf") format("truetype"); font-weight:400; font-display:swap; }
+  @font-face { font-family:"Atkinson Hyperlegible"; src:url("fonts/AtkinsonHyperlegible-Bold.ttf") format("truetype"); font-weight:700; font-display:swap; }
+  :root {
+    --pq-bg:#141233; --pq-panel:#232052; --pq-panel2:#2E2A66; --pq-edge:#7F79D4; --pq-shadow:#0B0A1F;
+    --pq-text:#F6F1DC; --pq-muted:#CFC8EC; --pq-gold:#FFC83D; --pq-red:#FF6B6B; --pq-xp:#4BE3C1;
+    --bg:var(--pq-bg); --card:var(--pq-panel); --ink:var(--pq-text); --muted:var(--pq-muted); --line:var(--pq-edge);
+    --accent:var(--pq-xp); --accent-soft:var(--pq-panel2); --warn:var(--pq-red); --warn-soft:#3B1C44;
+    --pixel:"Pixelify Sans","Atkinson Hyperlegible",system-ui,sans-serif;
+    --read:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  body { font-family:var(--read); background-color:var(--pq-bg); color:var(--pq-text);
+         background-image:radial-gradient(rgba(127,121,212,.13) 1px, transparent 1px); background-size:16px 16px; }
+  h1, h2, .counter, .questdone { font-family:var(--pixel); letter-spacing:.02em; }
+  h1 { color:var(--pq-gold); text-shadow:3px 3px 0 var(--pq-shadow); font-size:1.8rem; }
+  h2 { color:var(--pq-gold); text-shadow:2px 2px 0 var(--pq-shadow); }
+  h3 { color:var(--pq-gold); }
+  h2 .muted { font-family:var(--read); font-size:.85rem; text-shadow:none; }
+  .sub { color:var(--pq-muted); font-weight:700; margin-bottom:6px; }
+  /* pixel panels: square corners, solid edge, hard drop shadow */
+  .card, .meal, .chip, .rlist a.r, .dayrow, .hero {
+    border-radius:0 !important; border:3px solid var(--pq-edge) !important; background:var(--pq-panel) !important;
+    color:var(--pq-text); box-shadow:4px 4px 0 var(--pq-shadow); }
+  .card.accent { background:var(--pq-panel2) !important; border-color:var(--pq-xp) !important; }
+  .card.warn, .rlist a.r.warn { background:#3B1C44 !important; border-color:var(--pq-red) !important; }
+  .card.note { border-color:var(--pq-gold) !important; }
+  .meal.next { border-color:var(--pq-gold) !important; box-shadow:4px 4px 0 var(--pq-shadow), inset 0 0 0 2px var(--pq-gold); }
+  .meal.done { opacity:.72; }
+  .chip small, .mmeta, .chev { color:var(--pq-muted); }
+  .chip.on { background:var(--pq-gold) !important; border-color:var(--pq-gold) !important; color:var(--pq-shadow); }
+  .chip.on small { color:var(--pq-shadow); }
+  .chip.today:not(.on), .dayrow.today { border-color:var(--pq-gold) !important; }
+  .dayticks { color:var(--pq-xp); }
+  .mtime { color:var(--pq-gold); }
+  /* checkboxes */
+  .box { border-radius:0; border:3px solid #9C96D8; background:var(--pq-shadow); color:var(--pq-shadow); font-weight:900; }
+  .done .box, .item.done .box { background:var(--pq-xp); border-color:var(--pq-xp); }
+  .item { border-bottom:2px dashed rgba(127,121,212,.35); }
+  .item.done .itext { color:#8E88BF; }
+  .code { border-radius:0; background:var(--pq-xp); color:var(--pq-shadow); box-shadow:2px 2px 0 var(--pq-shadow); }
+  .warn .code, .code.warn { background:var(--pq-red); color:var(--pq-shadow); }
+  .badge { border-radius:0; background:var(--pq-gold); color:var(--pq-shadow); }
+  .xpchip { display:inline-block; font-size:.72rem; font-weight:700; color:var(--pq-xp); border:2px solid var(--pq-xp); padding:0 5px; margin-left:4px; vertical-align:1px; }
+  .done .xpchip { background:var(--pq-xp); color:var(--pq-shadow); }
+  /* chunky buttons: hard bottom edge, press down on tap */
+  .btn { border-radius:0; border:3px solid var(--pq-shadow); background:var(--pq-panel2); color:var(--pq-text);
+         box-shadow:inset -4px -4px 0 rgba(0,0,0,.28), inset 4px 4px 0 rgba(255,255,255,.14), 0 4px 0 var(--pq-shadow); transition:transform .05s; }
+  .btn:active { transform:translateY(3px); box-shadow:inset -4px -4px 0 rgba(0,0,0,.28), 0 1px 0 var(--pq-shadow); }
+  .btn.warn { background:var(--pq-red); color:var(--pq-shadow); }
+  .btn.ghost { background:var(--pq-panel2); }
+  /* segmented bars */
+  .progress, .xpbar { border-radius:0; background:var(--pq-shadow); border:2px solid var(--pq-edge); height:14px; overflow:hidden; }
+  .progress > div, .xpbar > i { display:block; height:100%; background-color:var(--pq-xp);
+    background-image:repeating-linear-gradient(90deg, transparent 0 10px, rgba(11,10,31,.55) 10px 12px); }
+  .progress.fuel > div { background-color:var(--pq-gold); }
+  /* hero panel */
+  .hero { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; align-items:center; padding:10px 12px; margin:4px 0 14px; }
+  .hero .lvl { grid-row:span 2; font-family:var(--pixel); font-size:.95rem; color:var(--pq-shadow); background:var(--pq-gold); padding:6px 9px; text-align:center; line-height:1.05; box-shadow:3px 3px 0 var(--pq-shadow); }
+  .hero .lvl b { display:block; font-size:1.7rem; font-family:var(--read); }
+  .htitle { font-weight:700; }
+  .xptxt { font-size:.85rem; color:var(--pq-muted); display:flex; justify-content:space-between; gap:6px; margin-top:3px; }
+  .counter { color:var(--pq-gold); }
+  .stars { letter-spacing:3px; color:var(--pq-gold); font-size:1.1rem; }
+  .questdone { color:var(--pq-gold); font-size:1.25rem; }
+  /* nav */
+  nav.tabs { background:var(--pq-shadow); border-top:3px solid var(--pq-edge); }
+  nav.tabs a { color:var(--pq-muted); }
+  nav.tabs a.on { color:var(--pq-gold); }
+  nav.tabs a.on .ic { background:var(--pq-panel2); border-radius:0; box-shadow:inset 0 0 0 2px var(--pq-gold); }
+  @media (min-width:900px) { nav.tabs { border-top:0; border-bottom:3px solid var(--pq-edge); } }
+  /* misc */
+  .steps li { border-bottom:2px dashed rgba(127,121,212,.35); }
+  .steps li::before { border-radius:0; background:var(--pq-gold); color:var(--pq-shadow); }
+  table, th, td { background:var(--pq-panel); border-color:var(--pq-edge); color:var(--pq-text); }
+  th { background:var(--pq-panel2); color:var(--pq-gold); }
+  .back { color:var(--pq-gold); }
+  .notice { background:#3B2F12; border:2px solid var(--pq-gold); border-radius:0; color:var(--pq-text); }
+  /* +XP toast */
+  #toast { position:fixed; left:50%; bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom)); z-index:20; pointer-events:none;
+           transform:translate(-50%, 16px); opacity:0; transition:opacity .2s, transform .2s; white-space:nowrap;
+           background:var(--pq-gold); color:var(--pq-shadow); font-weight:700; padding:8px 14px; border:3px solid var(--pq-shadow); box-shadow:4px 4px 0 var(--pq-shadow); }
+  #toast.show { opacity:1; transform:translate(-50%, 0); }
+  #toast.up { background:var(--pq-xp); font-family:var(--pixel); font-size:1.2rem; }
+  @media (min-width:900px) { #toast { bottom:24px; } }
+  @media (prefers-reduced-motion: reduce) { #toast, .btn { transition:none; } }
+
   #print { display:none; }
   @media print {
-    body { background:#fff; font-size:10.5pt; }
+    :root { --pq-bg:#fff; --pq-panel:#fff; --pq-panel2:#f1f1f1; --pq-edge:#999; --pq-shadow:#fff; --pq-text:#111; --pq-muted:#444; --pq-gold:#111; }
+    body { background:#fff; background-image:none; font-size:10.5pt; }
+    h1, h2 { text-shadow:none; }
+    #toast { display:none; }
     nav.tabs, #app { display:none !important; }
     #print { display:block; }
     main { padding:0; max-width:none; }
@@ -136,6 +229,7 @@
   <div id="app"></div>
   <div id="print"></div>
 </main>
+<div id="toast" role="status" aria-live="polite"></div>
 <nav class="tabs" id="tabs">
   <a href="#today" data-tab="today"><span class="ic">☀️</span>Today</a>
   <a href="#week" data-tab="week"><span class="ic">📅</span>Week</a>
@@ -154,7 +248,7 @@
 const PLAN = {
   title: "Week 1",
   storageKey: "dietplan-week1",
-  target: "**Target (fat-loss option from research):** ~2,150 kcal and ~135 g protein a day. Every day below lands within about 100 kcal of that, with 127–153 g protein.",
+  target: "**Target (fat-loss option from research):** ~2,150 kcal and ~135 g protein a day. Every day below lands within about 100 kcal of that, with 127–152 g protein.",
   targetShort: "~2,150 kcal · ~135 g",   // shown on the Today screen
   targetNote: "Calories and protein are rough figures from standard nutrition tables, so expect about ±10%. Weigh food for the first week if you can. After that, eyeballing is fine.",
   rules: [
@@ -166,19 +260,19 @@ const PLAN = {
   ],
   // slot order is the same every day
   days: [
-    { key:"Mon", name:"Monday", total:"~2,130 kcal · 147 g",
+    { key:"Mon", name:"Monday", total:"~2,135 kcal · 146 g",
       meals:[["08:00","Breakfast","B1"],["12:30","Lunch","L1"],["16:00","Snack","S1"],["19:00","Dinner","E2"],["21:00","Evening snack","S4"]],
       reminders:["Tonight: make tomorrow's overnight oats (2 min)."] },
-    { key:"Tue", name:"Tuesday", total:"~2,115 kcal · 134 g",
+    { key:"Tue", name:"Tuesday", total:"~2,120 kcal · 133 g",
       meals:[["08:00","Breakfast","B1"],["12:30","Lunch","L1"],["16:00","Snack","S2"],["19:00","Dinner","E1"],["21:00","Evening snack","S4"]],
       reminders:["Tonight: make tomorrow's overnight oats (2 min)."] },
-    { key:"Wed", name:"Wednesday", total:"~2,140 kcal · 146 g", prep:"B",
+    { key:"Wed", name:"Wednesday", total:"~2,145 kcal · 145 g", prep:"B",
       meals:[["08:00","Breakfast","B1"],["12:30","Lunch","L1"],["16:00","Snack","S1"],["19:00","Dinner","D2","(Prep B)"],["21:00","Evening snack","S3"]],
       reminders:["**Prep B at 18:30** (~40 min, doubles as tonight's dinner).","Tonight: move the frozen chicken portion to the fridge for Thursday.","Tonight: make tomorrow's overnight oats (2 min)."] },
-    { key:"Thu", name:"Thursday", total:"~2,165 kcal · 153 g",
+    { key:"Thu", name:"Thursday", total:"~2,170 kcal · 152 g",
       meals:[["08:00","Breakfast","B1"],["12:30","Lunch","L2"],["16:00","Snack","S2"],["19:00","Dinner","D4"],["21:00","Evening snack","S3"]],
       reminders:["Tonight: make tomorrow's overnight oats (2 min)."] },
-    { key:"Fri", name:"Friday", total:"~2,185 kcal · 144 g",
+    { key:"Fri", name:"Friday", total:"~2,190 kcal · 143 g",
       meals:[["08:00","Breakfast","B1"],["12:30","Lunch","L2"],["16:00","Snack","S1"],["19:00","Dinner","D3"],["21:00","Evening snack","S5"]],
       reminders:[] },
     { key:"Sat", name:"Saturday", total:"~2,055 kcal · ~127 g",
@@ -191,9 +285,9 @@ const PLAN = {
   free: { code:"🎉", name:"Planned free meal (~750 kcal)", short:"🎉 Planned free meal (~750 kcal)",
           note:"Takeout is allowed (about 700–800 kcal). It's part of the plan, not cheating." },
   recipes: {
-    B1:{ group:"Breakfast", short:"Oats", name:"Overnight oats", kcal:"~530", protein:"33 g", meta:"Make it the night before",
-      ing:["60 g oats","150 g plain Greek yoghurt (0%)","150 ml milk","100 g frozen berries","1 tbsp (15 g) peanut butter"],
-      steps:["Mix oats, yoghurt and milk in a jar or box.","Top with frozen berries (they thaw overnight).","Fridge overnight. Add peanut butter in the morning."] },
+    B1:{ group:"Breakfast", short:"Oats", name:"Overnight oats", kcal:"~535", protein:"32 g", meta:"Make it the night before",
+      ing:["60 g oats","150 g plain Greek yoghurt (0%)","60 ml milk","100 g frozen berries","1 tbsp (15 g) peanut butter","1 tbsp (10 g) chia seeds"],
+      steps:["Mix oats, chia, yoghurt and milk in a jar or box and stir well.","Top with frozen berries (they thaw overnight).","Fridge at least 6 hours (overnight). Add peanut butter in the morning, plus a splash of milk if it's too thick."] },
     B2:{ group:"Breakfast", short:"Egg toast", name:"Cheesy egg & spinach toast", kcal:"~535", protein:"33 g", meta:"10 min",
       ing:["3 eggs","2 slices wholegrain bread","20 g cheddar (grated)","50 g frozen spinach","1 tsp olive oil"],
       steps:["Heat oil in a pan and add spinach until it's thawed (2 min).","Add beaten eggs and stir gently until just set.","Toast the bread, pile the eggs on top and sprinkle the cheese over."] },
@@ -251,7 +345,7 @@ const PLAN = {
     { group:"Produce", items:["Bananas × 7","Apples × 7","Peppers × 4","Onions × 4","Garlic × 1 bulb","Cucumber × 1","Potatoes, 300 g (or a small bag)"] },
     { group:"Protein", items:["Chicken breast, 750 g (600 g for Prep A + 150 g frozen for Sunday)","Lean beef mince (5% fat), 500 g","Eggs × 18 (15 used + 3 spare for emergencies)","Tuna, 3 cans (2 used + 1 emergency spare)","Black beans, 1 can"] },
     { group:"Dairy", items:["Plain Greek yoghurt 0%, ~1.6 kg (e.g. 2 large tubs)","Cottage cheese, 600 g (2 tubs)","Milk, 1 L","Cheddar, 200 g block","Parmesan, small piece (~50 g)"] },
-    { group:"Pantry & frozen", items:["Oats, 500 g","Rice, 1 kg bag (~430 g used)","Pasta, 500 g (240 g used + emergency spare)","Wholegrain bread, 1 loaf (freeze what you don't use)","Wholegrain wraps, 1 pack (6–8)","Chopped tomatoes, 3 cans (2 used + 1 spare)","Frozen mixed berries, 750 g–1 kg bag","Frozen spinach, 1 bag (~450 g)","Frozen mixed veg, 1 bag (~1 kg)","Peanut butter, 1 jar","Almonds, small bag (~200 g)","Salsa, 1 jar (~300 g)","Pesto, 1 small jar","Light mayo, soy sauce, olive oil","Spices: paprika, cumin, chilli flakes, Italian herbs, salt & pepper"] }
+    { group:"Pantry & frozen", items:["Oats, 500 g","Rice, 1 kg bag (~430 g used)","Pasta, 500 g (240 g used + emergency spare)","Wholegrain bread, 1 loaf (freeze what you don't use)","Wholegrain wraps, 1 pack (6–8)","Chopped tomatoes, 3 cans (2 used + 1 spare)","Frozen mixed berries, 750 g–1 kg bag","Frozen spinach, 1 bag (~450 g)","Frozen mixed veg, 1 bag (~1 kg)","Peanut butter, 1 jar","Almonds, small bag (~200 g)","Salsa, 1 jar (~300 g)","Pesto, 1 small jar","Light mayo, soy sauce, olive oil","Spices: paprika, cumin, chilli flakes, Italian herbs, salt & pepper","Chia seeds, small bag (~100 g; 50 g used)"] }
   ],
   shopNote: "Many of the pantry items last for weeks, so Week 2's shop will be smaller.",
   checkin: [
@@ -285,7 +379,6 @@ function showWarn() {
     '<div class="notice">⚠️ This browser isn\'t saving your ticks for this file. They work now, but will reset when you close the page.</div>';
 }
 const isOn = k => !!state[k];
-function toggle(k) { if (state[k]) delete state[k]; else state[k] = 1; save(); render(); }
 
 // ---- helpers ----
 const todayKey = () => WEEKDAY_KEYS[new Date().getDay()];
@@ -299,6 +392,42 @@ const mealKey = (day, i) => `m:${day}:${i}`;
 const dayDone = d => d.meals.filter((m, i) => isOn(mealKey(d.key, i))).length;
 const nowHHMM = () => { const n = new Date(); return String(n.getHours()).padStart(2,"0") + ":" + String(n.getMinutes()).padStart(2,"0"); };
 const box = on => `<span class="box">${on ? "✓" : ""}</span>`;
+
+// ---- XP and levels: kept across weeks in their own key, never taken away for missed days ----
+const HERO_KEY = "dietplan-hero", LEVEL_XP = 250;
+const TITLES = [[1,"Kitchen Novice"],[3,"Apprentice Cook"],[5,"Meal-Prep Squire"],[8,"Knight of the Kitchen"],[12,"Master Chef"],[18,"Legendary Chef"]];
+function xpFor(k) {                       // meal 25, snack or free meal 10, prep step 15, shopping item 2
+  const p = k.split(":");
+  if (p[0] === "m") { const m = dayByKey(p[1]).meals[+p[2]]; return !m ? 0 : (/snack/i.test(m[1]) || m[2] === "FREE") ? 10 : 25; }
+  return p[0] === "p" ? 15 : p[0] === "s" ? 2 : 0;
+}
+let hero = null;
+try { hero = JSON.parse(localStorage.getItem(HERO_KEY) || "null"); } catch (e) {}
+if (!hero || !Number.isFinite(hero.xp)) hero = { xp: Object.keys(state).reduce((a, k) => a + xpFor(k), 0) }; // first run: credit ticks already made
+function saveHero() { if (!canSave) return; try { localStorage.setItem(HERO_KEY, JSON.stringify(hero)); } catch (e) {} }
+saveHero();
+const levelOf = xp => Math.floor(xp / LEVEL_XP) + 1;
+const titleOf = lv => TITLES.filter(t => lv >= t[0]).pop()[1];
+let toastTimer;
+function toast(msg, up) {
+  const t = document.getElementById("toast"); t.textContent = msg; t.className = "show" + (up ? " up" : "");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.className = up ? "up" : ""; }, up ? 2600 : 1100);
+}
+function toggle(k) {
+  const before = levelOf(hero.xp), gain = xpFor(k);
+  if (state[k]) { delete state[k]; hero.xp = Math.max(0, hero.xp - gain); }   // untick = undo, so ticks can't be farmed
+  else {
+    state[k] = 1; hero.xp += gain; const after = levelOf(hero.xp);
+    if (after > before) toast(`LEVEL UP! Level ${after}: ${titleOf(after)}`, true); else toast(`+${gain} XP`);
+  }
+  save(); saveHero(); render();
+}
+function heroPanel() {
+  const lv = levelOf(hero.xp), into = hero.xp % LEVEL_XP;
+  return `<div class="hero"><div class="lvl">LV<b>${lv}</b></div><div class="htitle">${esc(titleOf(lv))}</div>
+    <div><div class="xpbar" role="img" aria-label="${into} of ${LEVEL_XP} XP to level ${lv + 1}"><i style="width:${into / LEVEL_XP * 100}%"></i></div>
+    <div class="xptxt"><span>XP ${into} / ${LEVEL_XP}</span><span>Total ${hero.xp} XP</span></div></div></div>`;
+}
 
 // ---- screens ----
 function viewToday(dayKey) {
@@ -314,45 +443,46 @@ function viewToday(dayKey) {
   }
   let h = `<div class="chips">` + PLAN.days.map(x =>
     `<a class="chip${x.key===d.key?" on":""}${x.key===tk?" today":""}" href="#today/${x.key}">${x.key}<small>${dayDone(x)}/${x.meals.length}</small></a>`).join("") + `</div>`;
-  h += `<h1>${esc(d.name)}${isToday ? ' <span class="badge">TODAY</span>' : ""}</h1>`;
+  h += heroPanel();
+  h += isToday ? `<h1>Today's quest</h1><div class="sub">${esc(d.name)}</div>` : `<h1>${esc(d.name)}</h1><div class="sub">Quest preview</div>`;
   h += `<div class="muted">${esc(d.total)} protein (target ${esc(PLAN.targetShort)})</div>`;
-  h += `<div class="progress"><div style="width:${Math.round(done / n * 100)}%"></div></div><div class="muted">${done} of ${n} meals done</div>`;
+  h += `<div class="progress fuel"><div style="width:${Math.round(done / n * 100)}%"></div></div><div class="muted">🍖 Fuel: ${done} of ${n} meals eaten</div>`;
   if (isToday) {
-    h += next >= 0 ? `<div class="card accent"><b>Next: ${esc(d.meals[next][1])} at ${d.meals[next][0]}</b> · ${esc(item(d.meals[next][2]).short)}</div>`
-                   : `<div class="card accent"><b>All meals done today. Nice work! 🎉</b></div>`;
+    h += next >= 0 ? `<div class="card accent"><b>▶ Next quest: ${esc(d.meals[next][1])} at ${d.meals[next][0]}</b> · ${esc(item(d.meals[next][2]).short)}</div>`
+                   : `<div class="card accent"><div class="questdone">Quest complete!</div>All meals eaten today. 🏆</div>`;
   }
   d.meals.forEach((m, i) => {
     const it = item(m[2]), on = isOn(mealKey(d.key, i));
     const label = m[2] === "FREE" ? it.name : `${it.code} · ${it.name}${m[3] ? " " + m[3] : ""}`;
-    const inner = `<div class="mtime">${m[0]} · ${esc(m[1])}</div><div class="mname">${esc(label)}</div><div class="mmeta">${esc(it.info || PLAN.free.note)}</div>`;
+    const inner = `<div class="mtime">${m[0]} · ${esc(m[1])}</div><div class="mname">${esc(label)}</div><div class="mmeta">${esc(it.info || PLAN.free.note)} <span class="xpchip">+${xpFor(mealKey(d.key, i))} XP</span></div>`;
     h += `<div class="meal${on ? " done" : ""}${i === next ? " next" : ""}">
       <button class="tick" data-tick="${mealKey(d.key, i)}" aria-label="Mark ${esc(m[1])} done">${box(on)}</button>
       ${it.link ? `<a class="mbody" href="${it.link}">${inner}</a><span class="chev">›</span>` : `<div class="mbody">${inner}</div>`}
     </div>`;
   });
-  h += `<div class="row-btns"><a class="btn warn" href="#recipes">🚨 Tempted to order? Make E1 or E2 instead</a></div>`;
-  if (d.prep) h += `<a class="card accent" style="display:block;text-decoration:none" href="#prep"><b>🥡 Prep ${d.prep} day</b> · open the step-by-step checklist ›</a>`;
-  if (d.reminders.length) h += `<div class="card"><b>Reminders</b><ul class="plain">${d.reminders.map(r => `<li>${md(r)}</li>`).join("")}</ul></div>`;
+  h += `<div class="row-btns"><a class="btn warn" href="#recipes">🛡️ Craving takeout? Use a rescue meal (E1 or E2)</a></div>`;
+  if (d.prep) h += `<a class="card accent" style="display:block;text-decoration:none" href="#prep"><b>⚒️ Crafting day: Prep ${d.prep}</b> · open the steps ›</a>`;
+  if (d.reminders.length) h += `<div class="card"><b>📜 Side quests</b><ul class="plain">${d.reminders.map(r => `<li>${md(r)}</li>`).join("")}</ul></div>`;
   return h;
 }
 
 function viewWeek() {
   const tk = todayKey();
   const onPlan = PLAN.days.filter(d => dayDone(d) >= d.meals.length - 1).length;
-  let h = `<h1>${esc(PLAN.title)} overview</h1>`;
-  h += `<div class="card accent"><div class="counter">${onPlan}/7</div><div>days mostly on plan this week <span class="muted">(all meals, or all but one, ticked). Missed a day? Just carry on with the next meal.</span></div></div>`;
+  let h = heroPanel() + `<h1>Quest log</h1><div class="sub">${esc(PLAN.title)}</div>`;
+  h += `<div class="card accent"><div class="counter">${onPlan}/7</div><div class="stars" aria-hidden="true">${"★".repeat(onPlan)}${"☆".repeat(7 - onPlan)}</div><div>days mostly on plan this week <span class="muted">(all meals, or all but one, ticked). Missed a day? Just carry on with the next meal.</span></div></div>`;
   PLAN.days.forEach(d => {
     const codes = d.meals.map(m => m[2] === "FREE" ? "🎉" : m[2]).join(" · ");
     h += `<a class="dayrow${d.key === tk ? " today" : ""}" href="#today/${d.key}">
       <span class="dayname">${d.key}</span>
       <span class="dayinfo"><b style="color:var(--ink)">${esc(d.total)}</b><br>${esc(codes)}${d.prep ? " · 🥡 Prep " + d.prep : ""}</span>
-      <span class="dayticks">${dayDone(d)}/${d.meals.length} ✓</span></a>`;
+      <span class="dayticks">${dayDone(d) >= d.meals.length - 1 ? "★ " : ""}${dayDone(d)}/${d.meals.length}</span></a>`;
   });
   h += `<h2>Target</h2><div class="card">${md(PLAN.target)}<div class="muted" style="margin-top:6px">${esc(PLAN.targetNote)}</div></div>`;
   h += `<h2>The rules for this week</h2><div class="card"><ul class="plain">${PLAN.rules.map(r => `<li>${md(r)}</li>`).join("")}</ul></div>`;
   h += `<h2>Check-in at the end of the week</h2><div class="card"><ul class="plain">${PLAN.checkin.map(r => `<li>${md(r)}</li>`).join("")}</ul></div>`;
   h += `<div class="row-btns"><button class="btn ghost" data-action="print">🖨️ Print the full week</button>
-        <button class="btn ghost" data-action="reset-all">↺ Reset week (clear all ticks)</button></div>`;
+        <button class="btn ghost" data-action="reset-all">↺ Reset week ticks (your XP stays)</button></div>`;
   // iPhone Safari (not yet installed): home-screen apps keep their own storage, so ticks don't carry over.
   if (navigator.standalone === false && location.protocol !== "file:")
     h += `<p class="muted">📱 Tip: tap Share → <b>Add to Home Screen</b> and use the Diet Planner icon from then on. Ticks made here in Safari won't carry over to the home-screen app.</p>`;
@@ -366,10 +496,10 @@ function recipeLink(code) {
 }
 function viewRecipes() {
   const codes = Object.keys(PLAN.recipes), grp = g => codes.filter(c => PLAN.recipes[c].group === g).map(recipeLink).join("");
-  let h = `<h1>Recipes</h1><div class="rlist">`;
-  h += `<h2>🚨 Instead of ordering? <span class="muted">(always in stock, under 10 min)</span></h2>${grp("Emergency")}`;
+  let h = `<h1>Recipe book</h1><div class="rlist">`;
+  h += `<h2>🛡️ Rescue meals <span class="muted">(instead of ordering, under 10 min)</span></h2>${grp("Emergency")}`;
   h += `<h2>Breakfasts</h2>${grp("Breakfast")}<h2>Lunches</h2>${grp("Lunch")}<h2>Dinners</h2>${grp("Dinner")}`;
-  h += `<h2>Snacks</h2>` + Object.entries(PLAN.snacks).map(([c, s]) =>
+  h += `<h2>Snacks <span class="muted">(quick buffs)</span></h2>` + Object.entries(PLAN.snacks).map(([c, s]) =>
     `<a class="r" href="#recipe/${c}"><span class="code">${c}</span><span style="flex:1"><b>${esc(s.name)}</b><br><span class="muted">${s.kcal} kcal · ${s.protein} protein</span></span></a>`).join("");
   return h + `</div>`;
 }
@@ -402,8 +532,8 @@ function viewRecipe(code) {
 function viewShop() {
   let total = 0, got = 0;
   PLAN.shop.forEach((g, gi) => g.items.forEach((x, i) => { total++; if (isOn(`s:${gi}:${i}`)) got++; }));
-  let h = `<h1>Shopping list</h1><div class="muted">${esc(PLAN.shopTitle.replace(/^Shopping list\s*/, ""))}</div>`;
-  h += `<div class="progress"><div style="width:${Math.round(got / total * 100)}%"></div></div><div class="muted"><b style="color:var(--ink)">${total - got} of ${total} left</b> to buy</div>`;
+  let h = `<h1>Supply run</h1><div class="muted">${esc(PLAN.shopTitle.replace(/^Shopping list\s*/, ""))}</div>`;
+  h += `<div class="progress"><div style="width:${Math.round(got / total * 100)}%"></div></div><div class="muted"><b style="color:var(--ink)">${total - got} of ${total} left</b> to buy · +2 XP each</div>`;
   PLAN.shop.forEach((g, gi) => {
     h += `<h2>${esc(g.group)}</h2><div class="card">` + g.items.map((x, i) => {
       const k = `s:${gi}:${i}`;
@@ -416,7 +546,7 @@ function viewShop() {
 }
 
 function viewPrep() {
-  let h = `<h1>Prep sessions</h1>`;
+  let h = `<h1>Crafting</h1><div class="sub">Prep sessions · +15 XP per step</div>`;
   PLAN.prep.forEach(p => {
     const done = p.steps.filter((x, i) => isOn(`p:${p.id}:${i}`)).length;
     h += `<h2>${esc(p.title)}</h2><div class="muted">${esc(p.when)} · ${done}/${p.steps.length} steps done</div><div class="card">` +
@@ -425,7 +555,7 @@ function viewPrep() {
         return `<div class="item${isOn(k) ? " done" : ""}" role="checkbox" tabindex="0" aria-checked="${isOn(k)}" data-tick="${k}">${box(isOn(k))}<span class="itext"><b>${i + 1}.</b> ${md(x)}</span></div>`;
       }).join("") + `</div>`;
   });
-  h += `<div class="card" style="background:#fff8e0;border-color:#edd98a">${esc(PLAN.fridgeNote)}</div>`;
+  h += `<div class="card note">${esc(PLAN.fridgeNote)}</div>`;
   h += wakeBtn();
   return h;
 }
@@ -501,7 +631,7 @@ document.addEventListener("click", e => {
   if (a === "back" && navCount > 0) { e.preventDefault(); history.back(); }
   else if (a === "print") window.print();
   else if (a === "wake") toggleWake();
-  else if (a === "reset-all" && confirm("Clear all ticks for this week (meals, shopping, prep)?")) { state = {}; save(); render(); }
+  else if (a === "reset-all" && confirm("Clear all ticks for this week (meals, shopping, prep)? Your level and XP stay.")) { state = {}; save(); render(); }
   else if (a === "reset-shop" && confirm("Clear all shopping list ticks?")) { Object.keys(state).forEach(k => { if (k.startsWith("s:")) delete state[k]; }); save(); render(); }
 });
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") render(); }); // refresh "next meal"
